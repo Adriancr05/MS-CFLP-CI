@@ -1,0 +1,242 @@
+\documentclass[12pt, a4paper]{report}
+
+\pagestyle{empty}
+
+\usepackage{pxfonts}
+\usepackage[T1]{fontenc}
+
+\usepackage{booktabs}
+
+\usepackage[linesnumbered, ruled, vlined, english]{algorithm2e}
+
+\usepackage{hyperref}
+
+\usepackage{algpseudocode}
+
+\usepackage{tikz}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds}
+
+% Colour definitions
+\definecolor{brown_main}{RGB}{139, 69, 19}
+\definecolor{blue_main}{RGB}{30, 50, 100}
+\definecolor{bg_green}{RGB}{245, 250, 245}
+\definecolor{bg_blue}{RGB}{245, 247, 255}
+\definecolor{node_yellow}{RGB}{255, 252, 235}
+\definecolor{border_yellow}{RGB}{218, 165, 32}
+
+\usepackage{multirow}
+\usepackage{rotating}
+%% The amssymb package provides various useful mathematical symbols
+\usepackage{amssymb}
+\usepackage{amsbsy}
+%% The amsthm package provides extended theorem environments
+\usepackage{amsthm}
+\usepackage{arydshln}
+\usepackage{color}
+\usepackage{amsmath}
+\usepackage{stmaryrd} % \lightning
+
+\usepackage[backend=biber,style=authoryear,citestyle=apa]{biblatex} % APA-like style
+\addbibresource{Biblio.bib} % References file
+%% The lineno package adds line numbers.
+\usepackage{lineno}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+\usetikzlibrary{shapes}
+
+% Keywords environment used in the abstract
+\newenvironment{keywords}{\par\noindent\textbf{Keywords:}~}{\par}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% First Page
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{empty}
+\thispagestyle{empty}
+
+
+\newcommand{\HRule}{\rule{\linewidth}{1mm}}
+\setlength{\parindent}{0mm}
+\setlength{\parskip}{0mm}
+
+\vspace*{\stretch{0.5}}
+
+\begin{center}
+\includegraphics[scale=0.8]{images/escuela-ingenieria-tecnologia-original}\\[10mm]
+{\Huge DAA Assignment 5 Report \\[3mm] Academic Year 2025-2026}
+\end{center}
+
+\HRule
+\begin{center}
+        {\Huge \itshape Multi-Source \\ Capacitated Facility Location Problem \\ with Customer Incompatibilities \\ \vspace{10pt} (MS-CFLP-CI)} \\[5mm]
+        {\Large Adrián Castro Rodríguez} \\[5mm]
+\end{center}
+\HRule
+\vspace*{\stretch{2}}
+\begin{center}
+  \Large La Laguna, \today
+\end{center}
+
+\setlength{\parindent}{5mm}
+
+\newpage
+Figure \ref{fig:PMSP} shows an image created with Nano Banana that tries to depict the MS-CFLP-CI addressed in this assignment.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.3]{images/MS-CFLP-CI_Residuos.png}
+    \caption{MS-CFLP-CI}
+    \label{fig:PMSP}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+{ \flushright
+
+\begin{LARGE}
+Acknowledgements
+\end{LARGE}
+
+\hspace{3mm}
+
+\begin{large}
+I thank my father and my mother, who make it possible for me to devote to university the hours that I devote to it.
+
+\bigskip
+
+\end{large}
+
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+\bigskip
+\begin{LARGE}
+License
+\end{LARGE}
+
+\vspace{20pt}
+
+\begin{large}
+© This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.
+\end{large}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+\begin{abstract}
+{\em
+
+This project implements and compares three algorithms to solve the MS-CFLP-CI, an NP-hard variant of the capacitated facility location problem with multiple supply sources and incompatibilities between customers. A greedy algorithm was developed as a baseline, together with a GRASP with a randomized constructive phase and an RVND local search improvement phase, and a GVNS that combines demand-shift perturbations with a VND enhanced by Reinforcement Learning to dynamically select the most effective neighborhood operators (shift, client swap, facility swap and incompatibility elimination). The algorithms guarantee feasible solutions that satisfy the capacity and incompatibility constraints, minimizing the sum of fixed opening costs and transport costs. Every parameter of the algorithms can be configured from the command line.
+}
+
+\bigskip
+
+\begin{keywords}
+MS-CFLP-CI, Waste collection, GRASP, LS, VNS, Reinforcement Learning.
+\end{keywords}
+
+
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{myheadings} % header defined by markboth or markright
+
+%% The project name is too long to fit in the header, so a placeholder is used
+\markboth{xxxxx}{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Roman page numbering
+\renewcommand{\thepage}{\roman{page}}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tableofcontents
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+
+\listoffigures
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+
+\listoftables
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+% Arabic page numbering from chapter 1 on
+\renewcommand{\thepage}{\arabic{page}}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\chapter{Introduction}
+\label{chapter:intro}
+
+\input{Introduction}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+\chapter{ Multi-Source Capacitated Facility Location Problem  with Customer Incompatibilities \\ (MS-CFLP-CI)}
+\label{chapter:problem}
+
+\input{Problem_Description.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+\chapter{Algorithms}
+\label{chapter:algorithms}
+
+\input{Algorithms.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+\chapter{Experiments and computational results}
+\label{chapter:results}
+
+\input{Experiments.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+\chapter{Conclusions and future work}
+\label{chapter:conclusions}
+
+\input{Conclusions.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage{\pagestyle{empty}}
+\thispagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\printbibliography[heading=bibintoc, title={Bibliography}]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}

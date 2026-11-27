@@ -1,0 +1,97 @@
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[htbp]
+    \centering
+    % resizebox fits the content to the line width keeping the aspect ratio
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            >=Stealth,
+            facility/.style={rectangle, draw, rounded corners, minimum width=2.5cm, minimum height=1.5cm, line width=1.5pt},
+            client/.style={rectangle, draw=border_yellow, fill=node_yellow, rounded corners, minimum width=2.5cm, minimum height=1.5cm, line width=1pt},
+            label_box/.style={rectangle, fill=#1, text=white, rounded corners=1pt, inner sep=2pt}
+        ]
+
+            % Container backgrounds
+            \begin{scope}[on background layer]
+                \fill[bg_green, rounded corners] (-1, 0.5) rectangle (2.5, -5.5);
+                \node[text=teal, font=\sffamily\tiny\bfseries] at (0.75, 0.7) {OPEN FACILITIES};
+                
+                \fill[bg_blue, rounded corners] (8.5, 0.5) rectangle (12, -7);
+                \node[text=blue_main!60, font=\sffamily\tiny\bfseries] at (10.25, 0.7) {CUSTOMERS};
+            \end{scope}
+
+            % --- FACILITIES ---
+            \node[facility, draw=brown_main, fill=white] (F0) at (0.75, -1.2) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{brown_main}{F$_0$}} \\
+                    f=100 $\cdot$ s=100 \\
+                    used: 80/100 u.
+                \end{tabular}
+            };
+            \draw[lightgray, line width=4pt, line cap=round] (0, -1.9) -- (1.5, -1.9) node[right, scale=0.7]{80\%};
+            \draw[brown_main, line width=4pt, line cap=round] (0, -1.9) -- (1.2, -1.9);
+
+            \node[facility, draw=blue_main, fill=white] (F1) at (0.75, -4.5) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{blue_main}{F$_1$}} \\
+                    f=120 $\cdot$ s=100 \\
+                    used: 100/100 u. $\star$
+                \end{tabular}
+            };
+            \draw[blue_main!30, line width=4pt, line cap=round] (0, -5.2) -- (1.5, -5.2) node[right, scale=0.7]{100\%};
+            \draw[blue_main, line width=4pt, line cap=round] (0, -5.2) -- (1.5, -5.2);
+
+            % --- CUSTOMERS ---
+            \node[client] (C0) at (10.25, -0.6) {
+                \begin{tabular}{c}
+                    \textbf{C$_0$} \\
+                    d = 50 u. \\
+                    {\tiny 100\% $\leftarrow$ F$_1$}
+                \end{tabular}
+            };
+
+            \node[client] (C1) at (10.25, -3) {
+                \begin{tabular}{c}
+                    \textbf{C$_1$} \\
+                    d = 70 u. \\
+                    {\tiny 28.6\%$\leftarrow$F$_0$ $\cdot$ 71.4\%$\leftarrow$F$_1$}
+                \end{tabular}
+            };
+
+            \node[client] (C2) at (10.25, -5.4) {
+                \begin{tabular}{c}
+                    \textbf{C$_2$} \\
+                    d = 60 u. $\cdot$ 100\% $\leftarrow$ F$_0$
+                \end{tabular}
+            };
+
+            % --- CONNECTIONS ---
+            \draw[->, brown_main, line width=1.5pt] (F0.east) -- (C1.west) 
+                node[pos=0.4, label_box=brown_main, scale=0.8] {20 u. $\cdot$ c=12};
+            \draw[->, brown_main, line width=2.5pt] (F0.east) -- (C2.west) 
+                node[pos=0.47, label_box=brown_main, scale=0.8, yshift=-0.4cm] {60 u. $\cdot$ c=7};
+
+            \draw[->, blue_main, line width=1.5pt] (F1.east) -- (C0.west) 
+                node[pos=0.5, label_box=blue_main, scale=0.8, yshift=0.3cm] {50 u. $\cdot$ c=15};
+            \draw[->, blue_main, line width=2pt] (F1.east) -- (C1.west) 
+                node[pos=0.68, label_box=blue_main, scale=0.8] {50 u. $\cdot$ c=8};
+
+            \draw[<->, orange!90!red, dashed, line width=1pt] (C0.south) to[bend left=30] 
+                node[right, pos=0.5, scale=0.7, sloped] {$\lightning$ incompatible $\lightning$} (C2.north);
+
+            % --- LEGEND ---
+            \node[draw, lightgray, rounded corners, inner sep=5pt, fill=white] at (5.5, -7.5) {
+                \begin{tikzpicture}[baseline, font=\tiny]
+                    \draw[brown_main, line width=2pt] (0,0) -- (0.5,0) node[right, black] {F$_0$ supplies \quad};
+                    \draw[blue_main, line width=2pt] (2.2,0) -- (2.7,0) node[right, black] {F$_1$ supplies \quad};
+                    \draw[orange!90!red, dashed, line width=1pt] (4.4,0) -- (4.9,0) node[right, black] {Incompatible pair};
+                \end{tikzpicture}
+            };
+        \end{tikzpicture}
+    }
+    \caption{Assignment and flows between facilities and customers.}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

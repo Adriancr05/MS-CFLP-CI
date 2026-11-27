@@ -1,0 +1,388 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Algorithm parameters}
+
+Every parameter of the algorithms is stored in the \texttt{alg\_params} struct (\texttt{include/algorithm/alg\_params.h}), whose default values are the ones used in the experiments of this chapter. All of them can be modified from the command line without recompiling, for example:
+
+\begin{center}
+\texttt{./MS-CFLP-CI tests/wlp02.dzn -alg grasp -rcl 5 -it 100 -gls vnd -s 7}
+\end{center}
+
+Table \ref{tab:parameters} lists the available parameters. Invalid values (negative numbers, text, probabilities outside $[0, 1]$, unknown options, etc.) are rejected with an error message. The seed used is printed at the end of every GRASP and GVNS execution, so any run can be reproduced exactly.
+
+\begin{table}[h!]
+    \small
+    \centering
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Option} & \textbf{Field} & \textbf{Default} & \textbf{Description} \\
+        \midrule
+        \texttt{-alg} & -- & \texttt{gvns} & Algorithm: \texttt{greedy}, \texttt{grasp} or \texttt{gvns} \\
+        \texttt{-s} & \texttt{seed} & random & Random number generator seed \\
+        \texttt{-sl} & \texttt{slack} & 5 & Extra facilities opened by the constructive phase \\
+        \texttt{-it} & \texttt{iterations} & 1000 & Iterations of the GRASP / GVNS main loop \\
+        \texttt{-rcl} & \texttt{rcl\_size} & 10 & Size of the GRASP RCL \\
+        \texttt{-gls} & \texttt{grasp\_local\_search} & \texttt{rvnd} & GRASP improvement phase (\texttt{vnd}, \texttt{rvnd}, \texttt{vnd-rl}) \\
+        \texttt{-k} & \texttt{k\_max} & 3 & Maximum GVNS shaking intensity \\
+        \texttt{-vls} & \texttt{gvns\_local\_search} & \texttt{vnd-rl} & GVNS improvement phase (\texttt{vnd}, \texttt{rvnd}, \texttt{vnd-rl}) \\
+        \texttt{-a} & \texttt{alpha} & 0.2 & VND-RL learning rate $\alpha$ \\
+        \texttt{-e} & \texttt{epsilon} & 0.1 & VND-RL exploration probability $\varepsilon$ \\
+        \texttt{-q} & \texttt{initial\_q} & 0.5 & VND-RL initial Q-value of every operator \\
+        \bottomrule
+    \end{tabular}
+    \caption{Configurable parameters of the algorithms.}
+    \label{tab:parameters}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Program output}
+
+Every execution prints a summary of the solution in the terminal (number of open facilities, fixed, transport and total costs, violated incompatibilities, execution time and, for GRASP and GVNS, the seed) and writes the \textbf{complete solution} to an output file. The file is always written inside a folder named \texttt{output}, which the program creates if it does not exist. By default, the file is named after the instance with the \texttt{.out} extension (\texttt{tests/wlp01.dzn} $\rightarrow$ \texttt{output/wlp01.out}). The \texttt{-o} (\texttt{--output}) option sets a different name, and the file is still written inside \texttt{output}; if the given name contains directories, only the file name is used. For example:
+
+\begin{center}
+\texttt{./MS-CFLP-CI tests/wlp04.dzn --greedy -o greedy\_wlp04.txt}
+\end{center}
+
+writes the solution to \texttt{output/greedy\_wlp04.txt}. The output file has three parts, shown in Figure \ref{fig:output_file}:
+
+\begin{enumerate}
+    \item \textbf{Header:} the instance, the algorithm, the parameters that affect that algorithm (so that the run can be repeated exactly) and the same summary shown in the terminal.
+    \item \textbf{\texttt{OPEN FACILITIES}:} one line per open facility with its fixed cost, the units it serves compared with its capacity, and its number of customers.
+    \item \textbf{\texttt{ASSIGNMENT}:} one line per customer with its demand, its transport cost and how its demand is split among the facilities. For example, \texttt{19(16) 28(1)} means that the customer receives 16 units from facility 19 and 1 unit from facility 28.
+\end{enumerate}
+
+Facilities and customers are numbered from 1, as in the \texttt{.dzn} instance files, and lines starting with \texttt{\#} are comments, so the file is easy to parse with other tools.
+
+\begin{figure}[h!]
+\centering
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\begin{verbatim}
+# MS-CFLP-CI solution. Facilities and customers are numbered from 1, ...
+Instance          : tests/wlp01.dzn
+Algorithm         : GRASP
+Parameters        : slack=5 seed=1 iterations=10 rcl=10 local_search=rvnd
+Open facilities   : 29
+Fixed Cost        : 16160
+Transport Cost    : 16192
+Total Cost        : 32352
+Incompatibilities : 0 violated
+Time (s)          : 0.476575
+
+OPEN FACILITIES
+# facility  fixed_cost  load/capacity  customers
+         1         910       62/90             4
+         3         350       40/40             3
+         ...
+
+ASSIGNMENT
+# customer  demand  transport_cost  facility(units) ...
+         1      18             252  21(18)
+         2       9              27  45(9)
+         ...
+        15      17             110  19(16) 28(1)
+         ...
+\end{verbatim}
+\end{minipage}
+\caption{Excerpt of the output file \texttt{output/wlp01.out} produced by \texttt{./MS-CFLP-CI tests/wlp01.dzn -alg grasp -it 10 -s 1}.}
+\label{fig:output_file}
+\end{figure}
+
+\textbf{Note on the results.} The tables of this chapter were obtained with the previous version of the code. Several defects were fixed afterwards, so new runs will not reproduce these numbers exactly: (1) VND and RVND did not detect improvements, because the operators modify the solution in place and the improvement test compared the returned pointer with the original one, so each operator was applied only once instead of iterating until a local optimum was reached (VND-RL was not affected); (2) the client swap and incompatibility elimination operators could count the same customer twice in the incompatibility counters, making the search more restrictive than necessary; (3) when recomputing costs, the transport cost was truncated to an integer after every fraction-based addition. In addition, the \textit{Incomp.} column shows an internal counter of (customer, facility) assignments blocked by incompatibilities, inflated by defect (2), and not the number of violated incompatibilities: every reported solution was verified to be feasible. The current version prints the number of violated incompatibilities, which is always 0, and verifies the feasibility and the costs of every solution before printing it. The greedy algorithm is not affected by these fixes and still reproduces Table \ref{tab:greedy} exactly.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Greedy algorithm for the MS-CFLP-CI}
+
+The implemented greedy algorithm follows the strategy described in the work of Gjergji et al. (2025). It consists of two main phases:
+
+\textbf{Phase 1 - Facility selection:} All facilities are sorted in ascending order of fixed opening cost. Facilities are then opened in that order until the accumulated capacity exceeds the total demand of all the customers. To provide slack and make it easier to handle incompatibilities, the next $k = 5$ facilities of the sorted list that have not been selected yet are also opened.
+
+\textbf{Phase 2 - Customer assignment:} For each customer, the open facilities are sorted in ascending order of supply cost. The customer's demand is then assigned to the cheapest facilities that have enough capacity and do not violate the incompatibility constraints (that is, there is no customer incompatible with the current one in that facility yet). A customer can be served by several facilities until its demand is completed.
+
+Finally, the fixed cost (sum of the opening costs), the transport cost (sum of the unit costs times the assigned demand) and the total cost are computed.
+
+\newpage
+
+\begin{table}[h!]
+    \small
+    \centering
+    \begin{tabular}{lcccccc}
+        \toprule
+        \multicolumn{7}{c}{\textbf{Greedy Algorithm (MS-CFLP-CI)}} \\
+        \midrule
+        Instance & $|J_{open}|$ & Fixed Cost & Assign. Cost & Total Cost & Incomp. & $CPU\_Time$ (s) \\
+        \midrule
+        wlp01.dzn & 34 & 16980 & 19887 & 36867 & 462 & 0.000531 \\
+        wlp02.dzn & 66 & 34590 & 36037 & 70627 & 2043 & 0.002003 \\
+        wlp03.dzn & 92 & 45640 & 41505 & 87145 & 4239 & 0.003724 \\
+        wlp04.dzn & 123 & 60610 & 43869 & 104479 & 7507 & 0.008385 \\
+        wlp05.dzn & 154 & 74850 & 54762 & 129612 & 11805 & 0.010869 \\
+        wlp06.dzn & 181 & 84560 & 62040 & 146600 & 16232 & 0.015229 \\
+        wlp07.dzn & 255 & 124740 & 89005 & 213745 & 33692 & 0.031149 \\
+        wlp08.dzn & 311 & 145550 & 100812 & 246362 & 52390 & 0.055388 \\
+        wlp09.dzn & 372 & 177840 & 112889 & 290729 & 72191 & 0.07521 \\
+        wlp10.dzn & 428 & 203750 & 169823 & 373573 & 101070 & 0.095112 \\
+        wlp11.dzn & 501 & 239020 & 130851 & 369871 & 133126 & 0.130553 \\
+        wlp12.dzn & 529 & 249790 & 143047 & 392837 & 153635 & 0.155316 \\
+        wlp13.dzn & 590 & 273070 & 171244 & 444314 & 174471 & 0.178496 \\
+        wlp14.dzn & 726 & 343810 & 164774 & 508584 & 282643 & 0.289208 \\
+        wlp15.dzn & 853 & 403250 & 213741 & 616991 & 390494 & 0.396444 \\
+        wlp16.dzn & 995 & 472500 & 210957 & 683457 & 548204 & 0.529156 \\
+        wlp17.dzn & 1073 & 508950 & 205641 & 714591 & 632190 & 0.628742 \\
+        wlp18.dzn & 1203 & 571810 & 233986 & 805796 & 800795 & 0.765841 \\
+        wlp19.dzn & 1467 & 684650 & 293947 & 978597 & 1136964 & 1.11483 \\
+        wlp20.dzn & 1858 & 900710 & 343743 & 1244453 & 2006943 & 1.84516 \\
+        \midrule
+        \textbf{Average} & 691 & 273577 & 156013 & 429592 & 321580 & 0.31652 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Results of the Greedy algorithm, including the number of open facilities and the incompatibility counter.}
+    \label{tab:greedy}
+\end{table}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{GRASP for the MS-CFLP-CI}
+
+The GRASP (Greedy Randomized Adaptive Search Procedure) algorithm combines a randomized constructive phase with a local search improvement phase.
+
+\textbf{Constructive phase:} Unlike the greedy algorithm, instead of always selecting the best facility to open, a Restricted Candidate List (RCL) is used. Facilities are sorted by their fixed cost per unit of capacity ($f_j / s_j$). The RCL is made of the best \texttt{rcl\_size} facilities that have not been selected yet. One facility of this list is chosen at random and opened. This process is repeated until the total demand is covered, also adding a fixed number of extra facilities as slack. In the customer assignment, customers are processed in random order and a small random perturbation is added to the supply costs to break ties in a controlled way.
+
+\textbf{Improvement phase (RVND):} A Random Variable Neighborhood Descent is applied to the constructed solution. Four neighborhood operators are considered: shift, client swap, facility swap and incompatibility elimination. The exploration order of these operators is randomized. When an improvement is found, the process restarts from the first operator (with a new random order); otherwise, the next one is tried. The loop ends when all operators have been explored without success.
+
+\newpage
+
+\begin{table}[h!]
+    \small
+    \centering
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \multicolumn{9}{c}{\textbf{GRASP Algorithm (Tuning and Results)}} \\
+        \midrule
+        Instance & $|RCL|$ & Run & $|J_{open}|$ & Fixed C. & Assign. C. & Total C. & Incomp. & $CPU\_Time$ \\
+        \midrule
+        wlp01.dzn & 5 & 1 & 28 & 16290 & 16919 & 33209 & 438 & 1.475 \\
+        wlp01.dzn & 5 & 2 & 29 & 17170 & 16357 & 33527 & 431 & 1.4793 \\
+        wlp01.dzn & 5 & 3 & 29 & 17080 & 16394 & 33474 & 419 & 1.46944 \\
+        \cmidrule{2-9}
+        wlp01.dzn & 10 & 1 & 29 & 18020 & 14924 & 32944 & 424 & 1.4583 \\
+        wlp01.dzn & 10 & 2 & 28 & 15580 & 17529 & 33109 & 434 & 1.45898 \\
+        wlp01.dzn & 10 & 3 & 29 & 16050 & 17310 & 33360 & 437 & 1.46407 \\
+        \midrule
+        wlp02.dzn & 5 & 1 & 52 & 32490 & 34714 & 67204 & 1969 & 4.84234 \\
+        wlp02.dzn & 5 & 2 & 53 & 34080 & 33445 & 67525 & 1970 & 4.82676 \\
+        wlp02.dzn & 5 & 3 & 53 & 34060 & 33620 & 67680 & 1969 & 4.83464 \\
+        \cmidrule{2-9}
+        wlp02.dzn & 10 & 1 & 52 & 32270 & 33331 & 65601 & 1944 & 4.83995 \\
+        wlp02.dzn & 10 & 2 & 53 & 32610 & 33212 & 65822 & 1939 & 4.84882 \\
+        wlp02.dzn & 10 & 3 & 53 & 32530 & 33646 & 66176 & 1992 & 4.85873 \\
+        \midrule
+        wlp03.dzn & 5 & 1 & 70 & 43350 & 36799 & 80149 & 3900 & 10.4162 \\
+        wlp03.dzn & 5 & 2 & 69 & 40860 & 39986 & 80846 & 3941 & 10.3858 \\
+        wlp03.dzn & 5 & 3 & 69 & 41830 & 39135 & 80965 & 3956 & 10.4308 \\
+        \cmidrule{2-9}
+        wlp03.dzn & 10 & 1 & 69 & 42500 & 37629 & 80129 & 3939 & 10.2105 \\
+        wlp03.dzn & 10 & 2 & 70 & 42550 & 37690 & 80240 & 3891 & 10.2606 \\
+        wlp03.dzn & 10 & 3 & 70 & 43350 & 36799 & 80149 & 3900 & 10.4162 \\
+        \midrule
+        wlp04.dzn & 5 & 1 & 92 & 55490 & 48025 & 103515 & 7263 & 18.5902 \\
+        wlp04.dzn & 5 & 2 & 94 & 54760 & 49485 & 104245 & 7301 & 18.4853 \\
+        wlp04.dzn & 5 & 3 & 93 & 53840 & 50643 & 104483 & 7210 & 18.2731 \\
+        \cmidrule{2-9}
+        wlp04.dzn & 10 & 1 & 93 & 54650 & 47766 & 102416 & 7299 & 18.5318 \\
+        wlp04.dzn & 10 & 2 & 93 & 55030 & 48254 & 103284 & 7252 & 18.4725 \\
+        wlp04.dzn & 10 & 3 & 95 & 55220 & 48762 & 103982 & 7248 & 18.4024 \\
+        \midrule
+        wlp05.dzn & 5 & 1 & 129 & 71430 & 52819 & 124249 & 11489 & 29.7669 \\
+        wlp05.dzn & 5 & 2 & 129 & 70260 & 54255 & 124515 & 11369 & 29.5814 \\
+        wlp05.dzn & 5 & 3 & 129 & 69760 & 55072 & 124832 & 11455 & 29.6494 \\
+        \cmidrule{2-9}
+        wlp05.dzn & 10 & 1 & 128 & 70660 & 52986 & 123646 & 11402 & 29.933 \\
+        wlp05.dzn & 10 & 2 & 128 & 70580 & 54498 & 125078 & 11362 & 29.7761 \\
+        wlp05.dzn & 10 & 3 & 128 & 69680 & 55513 & 125193 & 11478 & 29.8175 \\
+        \midrule
+        \textbf{Average} & & & 75 & 43468 & 38251 & 81718 & 5000 & 12.9752 \\
+        \bottomrule
+    \end{tabular}
+    \caption{GRASP results with different RCL sizes for the MS-CFLP-CI. Instances wlp01.dzn to wlp05.dzn.}
+\end{table}
+
+\newpage
+
+\begin{table}[h!]
+    \small
+    \centering
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \multicolumn{9}{c}{\textbf{GRASP Algorithm (Tuning and Results)}} \\
+        \midrule
+        Instance & $|RCL|$ & Run & $|J_{open}|$ & Fixed C. & Assign. C. & Total C. & Incomp. & $CPU\_Time$ \\
+        \midrule
+        wlp06.dzn & 5 & 1 & 146 & 77120 & 59115 & 136235 & 15929 & 20.4592 \\
+        wlp06.dzn & 5 & 2 & 146 & 77560 & 59118 & 136678 & 16051 & 20.5596 \\
+        wlp06.dzn & 5 & 3 & 145 & 75950 & 61062 & 137012 & 16088 & 20.4967 \\
+        \cmidrule{2-9}
+        wlp06.dzn & 10 & 1 & 146 & 77210 & 59871 & 137081 & 16014 & 20.7549 \\
+        wlp06.dzn & 10 & 2 & 145 & 76560 & 60703 & 137263 & 16022 & 20.4974 \\
+        wlp06.dzn & 10 & 3 & 144 & 76040 & 61692 & 137732 & 16092 & 20.5106 \\
+        \midrule
+        wlp07.dzn & 5 & 1 & 205 & 115370 & 85670 & 201040 & 32131 & 43.5212 \\
+        wlp07.dzn & 5 & 2 & 205 & 115810 & 85885 & 201695 & 32425 & 43.0573 \\
+        wlp07.dzn & 5 & 3 & 205 & 114020 & 88135 & 202155 & 32306 & 43.0691 \\
+        \cmidrule{2-9}
+        wlp07.dzn & 10 & 1 & 206 & 114680 & 86391 & 201071 & 32518 & 43.7915 \\
+        wlp07.dzn & 10 & 2 & 205 & 114700 & 87145 & 201845 & 32211 & 44.0401 \\
+        wlp07.dzn & 10 & 3 & 205 & 114920 & 87418 & 202338 & 32563 & 43.3852 \\
+        \midrule
+        wlp08.dzn & 5 & 1 & 248 & 134470 & 103682 & 238152 & 50736 & 70.1895 \\
+        wlp08.dzn & 5 & 2 & 248 & 133540 & 105500 & 239040 & 50453 & 71.2522 \\
+        wlp08.dzn & 5 & 3 & 247 & 134210 & 105122 & 239332 & 50700 & 70.7725 \\
+        \cmidrule{2-9}
+        wlp08.dzn & 10 & 1 & 249 & 133200 & 103957 & 237157 & 50482 & 76.4518 \\
+        wlp08.dzn & 10 & 2 & 250 & 135060 & 102228 & 237288 & 50625 & 77.0366 \\
+        wlp08.dzn & 10 & 3 & 249 & 134650 & 104011 & 238661 & 50294 & 76.0155 \\
+        \midrule
+        wlp09.dzn & 5 & 1 & 291 & 161490 & 113948 & 275438 & 69910 & 100.128 \\
+        wlp09.dzn & 5 & 2 & 291 & 161440 & 115047 & 276487 & 69547 & 102.443 \\
+        wlp09.dzn & 5 & 3 & 291 & 161500 & 115026 & 276526 & 69567 & 101.321 \\
+        \cmidrule{2-9}
+        wlp09.dzn & 10 & 1 & 291 & 162120 & 114577 & 276697 & 69603 & 102.948 \\
+        wlp09.dzn & 10 & 2 & 291 & 160990 & 115917 & 276907 & 69287 & 101.658 \\
+        wlp09.dzn & 10 & 3 & 289 & 160300 & 118480 & 278780 & 69866 & 101.754 \\
+        \midrule
+        wlp10.dzn & 5 & 1 & 342 & 185560 & 118069 & 303629 & 96870 & 161.276 \\
+        wlp10.dzn & 5 & 2 & 343 & 186290 & 117789 & 304079 & 97743 & 165.664 \\
+        wlp10.dzn & 5 & 3 & 342 & 186330 & 118797 & 305127 & 97472 & 162.115 \\
+        \cmidrule{2-9}
+        wlp10.dzn & 10 & 1 & 341 & 184390 & 118955 & 303345 & 97761 & 166.744 \\
+        wlp10.dzn & 10 & 2 & 342 & 186010 & 117524 & 303534 & 97333 & 167.332 \\
+        wlp10.dzn & 10 & 3 & 342 & 186920 & 117595 & 304515 & 97230 & 163.021 \\
+        \midrule
+        \textbf{Average} & & & 246 & 134614 & 96948 & 231561 & 53194 & 80.7422 \\
+        \bottomrule
+    \end{tabular}
+    \caption{GRASP results with different RCL sizes for the MS-CFLP-CI. Instances wlp06.dzn to wlp10.dzn.}
+\end{table}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{GVNS-RL for the MS-CFLP-CI}
+
+The GVNS (General Variable Neighborhood Search) algorithm with Reinforcement Learning extends GRASP by adding a \textit{shaking} mechanism to escape from local optima and a VND that learns which operators are the most effective.
+
+\textbf{Perturbation (shaking):} Given a solution, $k$ random \textit{shift} moves (transfers of a customer's demand from one facility to another) are applied. Each move is selected at random among all the possible feasible transfers. This allows exploring regions increasingly far from the current solution as $k$ grows (up to a maximum $k_{\max}$).
+
+\textbf{VND with Reinforcement Learning:} The improvement phase uses a VND that incorporates reinforcement learning to select the order in which the four neighborhood operators are applied. A vector of $Q$ values (initialized to 0.5) is kept for each operator. At each step, the next operator is chosen at random with probability $\varepsilon$ (exploration), or the one with the highest $Q$ value is selected with probability $1-\varepsilon$ (exploitation). If the operator improves the solution, a reward is obtained ($\text{reward} = 1$) and the corresponding $Q$ value is updated with the formula $Q \leftarrow Q + \alpha \cdot (\text{reward} - Q)$, where $\alpha = 0.2$ is the learning rate. If there is no improvement, the reward is $0$.
+
+The main GVNS loop repeats the \textit{shaking} process (with $k$ increasing up to $k_{\max}$) and the VND-RL improvement \textit{iterations} times, always keeping the best solution found.
+
+\newpage
+
+\begin{table}[h!]
+    \small
+    \centering
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \multicolumn{9}{c}{\textbf{GVNS Algorithm (Tuning and Results)}} \\
+        \midrule
+        Instance & $k_{max}$ & Run & $|J_{open}|$ & Fixed C. & Assign. C. & Total C. & Incomp. & $CPU\_Time$ \\
+        \midrule
+        wlp01.dzn & 2 & 1 & 28 & 15280 & 14266 & 29546 & 701 & 6.57704 \\
+        wlp01.dzn & 2 & 2 & 26 & 14410 & 15531 & 29941 & 837 & 6.43098 \\
+        wlp01.dzn & 2 & 3 & 29 & 15360 & 14621 & 29981 & 723 & 6.52198 \\
+        \cmidrule{2-9}
+        wlp01.dzn & 3 & 1 & 28 & 14930 & 14699 & 29629 & 889 & 10.6238 \\
+        wlp01.dzn & 3 & 2 & 28 & 15130 & 14576 & 29706 & 771 & 10.1588 \\
+        wlp01.dzn & 3 & 3 & 27 & 14810 & 14972 & 29782 & 575 & 10.4102 \\
+        \midrule
+        wlp02.dzn & 2 & 1 & 54 & 31590 & 25591 & 57181 & 3335 & 43.5791 \\
+        wlp02.dzn & 2 & 2 & 53 & 31380 & 25793 & 57173 & 3920 & 49.1106 \\
+        wlp02.dzn & 2 & 3 & 52 & 31810 & 25426 & 57236 & 3492 & 44.6939 \\
+        \cmidrule{2-9}
+        wlp02.dzn & 3 & 1 & 53 & 31680 & 23924 & 55604 & 3833 & 71.2176 \\
+        wlp02.dzn & 3 & 2 & 53 & 31330 & 24660 & 55990 & 4607 & 76.5029 \\
+        wlp02.dzn & 3 & 3 & 52 & 31590 & 24623 & 56213 & 4327 & 73.6673 \\
+        \midrule
+        wlp03.dzn & 2 & 1 & 69 & 40360 & 27832 & 68192 & 6858 & 123.138 \\
+        wlp03.dzn & 2 & 2 & 68 & 40200 & 29525 & 69725 & 6798 & 115.109 \\
+        wlp03.dzn & 2 & 3 & 69 & 40730 & 29067 & 69797 & 7027 & 122.22 \\
+        \cmidrule{2-9}
+        wlp03.dzn & 3 & 1 & 71 & 40650 & 28130 & 68780 & 9619 & 193.303 \\
+        wlp03.dzn & 3 & 2 & 69 & 40760 & 28230 & 68990 & 8005 & 174.979 \\
+        wlp03.dzn & 3 & 3 & 70 & 40450 & 28629 & 69079 & 7176 & 175.024 \\
+        \midrule
+        wlp04.dzn & 2 & 1 & 93 & 54600 & 37127 & 91727 & 9722 & 72.4801 \\
+        wlp04.dzn & 2 & 2 & 94 & 54280 & 38498 & 92778 & 11689 & 90.2134 \\
+        wlp04.dzn & 2 & 3 & 94 & 53920 & 39774 & 93694 & 11742 & 86.0632 \\
+        \cmidrule{2-9}
+        wlp04.dzn & 3 & 1 & 93 & 53450 & 38678 & 92128 & 12272 & 127.549 \\
+        wlp04.dzn & 3 & 2 & 93 & 53230 & 39665 & 92895 & 11004 & 119.783 \\
+        wlp04.dzn & 3 & 3 & 92 & 54050 & 39976 & 94026 & 14694 & 154.201 \\
+        \midrule
+        wlp05.dzn & 2 & 1 & 128 & 69890 & 43177 & 113067 & 16402 & 152.837 \\
+        wlp05.dzn & 2 & 2 & 128 & 68560 & 46350 & 114910 & 19166 & 180.222 \\
+        wlp05.dzn & 2 & 3 & 127 & 69130 & 45930 & 115060 & 18106 & 175.456 \\
+        \cmidrule{2-9}
+        wlp05.dzn & 3 & 1 & 128 & 69250 & 44046 & 113296 & 19219 & 277.855 \\
+        wlp05.dzn & 3 & 2 & 128 & 69980 & 43774 & 113754 & 20746 & 283.9 \\
+        wlp05.dzn & 3 & 3 & 129 & 70550 & 43272 & 113822 & 20114 & 272.779 \\
+        \midrule
+        \textbf{Average} & & & 74.2 & 42111 & 30479 & 72590 & 8612 & 110.22 \\
+        \bottomrule
+    \end{tabular}
+    \caption{GVNS results with different maximum shaking intensities ($k_{max}$). Instances wlp01.dzn to wlp05.dzn.}
+\end{table}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Comparative analysis of the algorithms}
+
+From a purely theoretical point of view, the three implemented algorithms represent different levels of sophistication in the exploration of the solution space of the MS-CFLP-CI, which translates into fundamental differences in solution quality, execution time and ability to escape from local optima.
+
+\subsubsection{Greedy algorithm}
+
+The greedy algorithm is the most basic strategy, based on the principle of \textit{immediate optimal decision making} without any backtracking or exploration capability. Its behavior is completely deterministic: once a facility is opened or a customer is assigned, that decision is never revised. From a theoretical point of view, this guarantees that the algorithm converges quickly (polynomial time), but it makes it extremely likely to get trapped in poor-quality local optima. The strategy of opening the cheapest facilities first and assigning customers to the facilities with the lowest transport cost may seem reasonable, but in problems with incompatibility constraints this \textit{greedy} approach tends to accumulate incompatible customers in the same cheap facilities, forcing suboptimal reassignments or the opening of additional facilities. Therefore, the greedy algorithm provides a trivial upper bound but is not competitive at finding high-quality solutions.
+
+\subsubsection{GRASP algorithm}
+
+GRASP introduces two fundamental theoretical innovations with respect to the greedy algorithm. First, the \textbf{adaptive randomization} of the constructive phase through the use of a Restricted Candidate List (RCL). Instead of always selecting the best deterministic option, GRASP builds each solution pseudo-randomly, but restricting the choice to the best alternatives. This allows exploring several regions of the solution space while keeping a certain quality in the constructions. Second, the \textbf{local search improvement phase} applies an RVND (Random Variable Neighborhood Descent) that systematically explores four different neighborhood operators. Theoretically, RVND guarantees that the resulting solution is a local optimum with respect to the complete set of operators, something the greedy algorithm cannot ensure. Randomizing the exploration order of the neighborhoods helps avoid cycles and provides some diversity between executions. The main theoretical benefit of GRASP is its ability to generate several different local optima and keep the best of them.
+
+\subsubsection{GVNS with Reinforcement Learning}
+
+GVNS-RL represents the highest level of theoretical sophistication. It incorporates three key advances over GRASP:
+
+\begin{enumerate}
+    \item \textbf{Shaking (perturbation) mechanism:} Unlike GRASP, which starts each iteration from a completely new construction, GVNS takes the best solution found so far and applies a controlled perturbation of increasing intensity (parameter $k$). From a theoretical point of view, this allows escaping from deep basins of attraction where GRASP would get stuck, exploring regions progressively farther from the current solution.
+
+    \item \textbf{VND with Reinforcement Learning:} Using reinforcement learning to dynamically select the order of the neighborhood operators introduces a \textit{memory} and \textit{adaptation} component that is absent in GRASP. By means of a Q-value update rule ($Q \leftarrow Q + \alpha \cdot (reward - Q)$), the system learns which operators are more likely to produce improvements in the current context of the search. Theoretically, this allows balancing exploration (trying less used operators) and exploitation (using the historically successful ones), improving the efficiency of the local search.
+
+    \item \textbf{Iteration over $k$:} By resetting the counter $k$ every time an improvement is found, GVNS implements a \textit{general variable neighborhood search} strategy in which the perturbation intensity adapts dynamically: after an improvement it goes back to small perturbations (close neighborhoods), while if there is no improvement the perturbation is intensified to jump farther.
+\end{enumerate}
+
+\subsubsection{Theoretical comparison of complexities}
+
+From the perspective of \textit{computational complexity theory}, the greedy algorithm is the most time-efficient ($O(n \cdot m \log m)$ typically), but the least effective in quality. The complexity of GRASP is multiplied by the number of iterations ($iterations \times (constructive + local\ search)$), offering an intermediate trade-off. GVNS-RL is theoretically the most expensive, since each iteration involves a \textit{shaking} of complexity $O(k)$ and a local search with potentially multiple restarts, but it is the only one that can asymptotically guarantee convergence towards the global optimum if infinite iterations are allowed (probabilistic convergence property).
+
+\subsubsection{Fundamental trade-off}
+
+The analysis reveals a classic theoretical \textit{trade-off} in metaheuristics: the greater the exploration capability and the ability to escape from local optima, the longer the computation time. The greedy algorithm prioritizes speed (pure exploitation), GRASP balances exploration and exploitation through randomization and local search, while GVNS-RL maximizes exploration through controlled perturbations and adaptive learning. The choice of the algorithm therefore depends on the time constraints of the problem and on the required solution quality.
+
+\bigskip
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Algorithm} & \textbf{Solution quality} & \textbf{Execution time} & \textbf{Complexity} \\
+    \hline
+    Greedy & Low & Very low & Simple \\
+    GRASP & Medium & Low-Medium & Medium \\
+    GVNS-RL & High (best) & High & High \\
+    \hline
+    \end{tabular}
+    \caption{Theoretical comparison of the algorithms}
+    \label{tab:theoretical_comparison}
+\end{table}

@@ -1,0 +1,95 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+    \centering
+    \resizebox{0.7\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            >=Stealth,
+            facility/.style={rectangle, draw, rounded corners, minimum width=2.5cm, minimum height=1.5cm, line width=1.5pt},
+                        client/.style={rectangle, draw=border_yellow, fill=node_yellow, rounded corners, minimum width=2.5cm, minimum height=1.5cm, line width=1pt},
+            label_box/.style={rectangle, fill=#1, text=white, rounded corners=1pt, inner sep=2pt}
+        ]
+
+            % Container backgrounds
+            \begin{scope}[on background layer]
+                \fill[bg_green, rounded corners] (-1, 0.5) rectangle (2.5, -7);
+                \node[text=teal, font=\sffamily\tiny\bfseries] at (0.75, 0.7) {FACILITIES};
+                
+                \fill[bg_blue, rounded corners] (8.5, 0.5) rectangle (12, -7);
+                \node[text=blue_main!60, font=\sffamily\tiny\bfseries] at (10.25, 0.7) {CUSTOMERS};
+            \end{scope}
+
+            % --- FACILITIES ---
+            \node[facility, draw=brown_main, fill=white] (F0) at (0.75, -1.2) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{brown_main}{F$_0$}} \\
+                    f = 100 $\cdot$ s = 100 \\
+                    {\tiny Facility 0}
+                \end{tabular}
+            };
+            \draw[lightgray, line width=4pt, line cap=round] (0, -1.9) -- (1.5, -1.9);
+            \draw[gray, line width=4pt, line cap=round] (0, -1.9) -- (0.8, -1.9);
+
+            \node[facility, draw=brown_main, fill=white] (F1) at (0.75, -4.5) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{brown_main}{F$_1$}} \\
+                    f = 120 $\cdot$ s = 100 \\
+                    {\tiny Facility 1}
+                \end{tabular}
+            };
+            \draw[lightgray, line width=4pt, line cap=round] (0, -5.2) -- (1.5, -5.2);
+
+            % --- CUSTOMERS ---
+            \node[client, draw=blue_main, fill=white] (C0) at (10.25, -0.6) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{blue_main}{C$_0$}} \\
+                    d = 50 \\
+                    {\tiny Customer 0}
+                \end{tabular}
+            };
+
+            \node[client, draw=blue_main, fill=white] (C1) at (10.25, -3) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{blue_main}{C$_1$}} \\
+                    d = 70 \\
+                    {\tiny Customer 1}
+                \end{tabular}
+            };
+
+            \node[client, draw=teal, fill=bg_green, dashed] (C2) at (10.25, -5.4) {
+                \begin{tabular}{c}
+                    \Large\textbf{\textcolor{teal}{C$_2$}} \\
+                    d = 60 $\cdot$ {\tiny Customer 2}
+                \end{tabular}
+            };
+
+            % --- CONNECTIONS ---
+            % Active arcs
+            \draw[->, brown_main!70, line width=1.2pt] (F0.east) -- (C0.west) node[pos=0.3, fill=white, draw=gray!20, scale=0.8] {c=10};
+            \draw[->, brown_main!70, line width=1.2pt] (F0.east) -- (C1.west) node[pos=0.4, fill=white, draw=gray!20, scale=0.8] {c=12};
+            \draw[->, brown_main!70, line width=1.2pt] (F0.east) -- (C2.west) node[pos=0.5, fill=white, draw=gray!20, scale=0.8] {c=7};
+
+            % Possible arcs (grey)
+            \draw[->, gray!50, dashed] (F1.east) -- (C0.west) node[pos=0.4, fill=white, scale=0.7] {c=15};
+            \draw[->, gray!50, dashed] (F1.east) -- (C1.west) node[pos=0.5, fill=white, scale=0.7] {c=8};
+            \draw[->, gray!50, dashed] (F1.east) -- (C2.west) node[pos=0.6, fill=white, scale=0.7] {c=20};
+
+            % Incompatibility
+            \draw[->, orange!90!red, dashed, line width=1.2pt] (C0.south) to[bend left=30] 
+                node[right, pos=0.5, scale=0.7, sloped] {$\lightning$ incompatible $\lightning$} (C2.north);
+
+            % --- LEGEND ---
+            \node[draw, lightgray, rounded corners, inner sep=5pt, fill=white] at (5.5, -7.5) {
+                \begin{tikzpicture}[baseline, font=\tiny]
+                    \draw[brown_main!70, line width=1.5pt] (0,0) -- (0.5,0) node[right, black] {Facility 0 arc \quad};
+                    \draw[gray!50, dashed, line width=1pt] (2.5,0) -- (3,0) node[right, black] {Facility 1 arc \quad};
+                    \draw[orange!90!red, dashed, line width=1pt] (5,0) -- (5.5,0) node[right, black] {Incompatible};
+                \end{tikzpicture}
+            };
+        \end{tikzpicture}
+    }
+    \caption{Representation of the problem instance.}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

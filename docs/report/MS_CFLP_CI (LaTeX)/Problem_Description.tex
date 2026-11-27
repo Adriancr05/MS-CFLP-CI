@@ -1,0 +1,216 @@
+\section{Problem description}\label{sec:problem}
+
+In this Design and Analysis of Algorithms assignment we work on a variant of the classic \textit{Capacitated Facility Location Problem} (CFLP), called the \textbf{\textit{Multi-source Capacitated Facility Location Problem with Customer Incompatibilities} (MS-CFLP-CI)} \parencite{Ida2025}. This variant is especially relevant in logistics and waste collection, where there are many commercial competition or safety restrictions.
+
+
+The scenario consists of the following components:
+\begin{itemize}
+    \item \textbf{Customers ($I$):} A set of $n$ customers, where each customer $i$ has a specific demand $d_i$.
+    \item \textbf{Facilities ($J$):} A set of $m$ potential locations where facilities can be opened. Each one has a fixed opening cost $f_j$ and a maximum supply capacity $s_j$.
+    \item \textbf{Transport costs:} A cost $c_{ij}$ for each unit of demand sent from facility $j$ to customer $i$.
+    \item \textbf{Incompatibility constraints ($C$):} A set of customer pairs $\langle i_1, i_2 \rangle$ that \textbf{cannot} be supplied by the same facility under any circumstance.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{Image_Instance.tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{table}[h!]
+\centering
+\caption{Parameters of the example instance ($n=3, m=2$)}
+\begin{tabular}{lcc|lcc}
+\hline
+\multicolumn{3}{c|}{\textbf{Facilities}} & \multicolumn{3}{c}{\textbf{Customers}} \\ \hline
+\textbf{ID} & \textbf{Fixed Cost ($f_j$)} & \textbf{Capacity ($s_j$)} & \textbf{ID} & \textbf{Demand ($d_i$)} & \textbf{Incompatibility} \\ \hline
+0 & 100 & 100 & 0 & 50 & with Customer 2 \\
+1 & 120 & 100 & 1 & 70 & - \\
+  &     &     & 2 & 60 & with Customer 0 \\ \hline
+\end{tabular}
+\vspace{-1mm}
+\end{table}
+
+
+\begin{table}[h!]
+\centering
+\caption{Unit transport cost matrix ($c_{ij}$)}
+\begin{tabular}{c|cc}
+\hline
+\textbf{Customer \textbackslash \ Facility} & \textbf{Facility 0} & \textbf{Facility 1} \\ \hline
+\textbf{0} & 10 & 15 \\
+\textbf{1} & 12 & 8  \\
+\textbf{2} & 7  & 20 \\ \hline
+\end{tabular}
+\vspace{-1mm}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Set of incompatible pairs ($I_{pairs}$)}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Customer $i_1$} & \textbf{Customer $i_2$} \\ \hline
+0 & 2 \\ \hline
+\end{tabular}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{Image_Solution.tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{table}[h!]
+\centering
+\caption{Facility opening solution}
+\label{tab:facility_solution}
+\begin{tabular}{lcr}
+\hline
+\textbf{Facility} & \textbf{Status} & \textbf{Fixed Cost} \\ \hline
+Facility 0 & Open & 100 \\
+Facility 1 & Open & 120 \\ \hline
+\textbf{Total Fixed Cost} & & \textbf{220} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Customer assignment details}
+\label{tab:assignment_solution}
+\begin{tabular}{cccc}
+\hline
+\textbf{Customer} & \textbf{Facility} & \textbf{Assigned Demand} & \textbf{Percentage (\%)} \\ \hline
+Customer 0 & Facility 1 & 50.00 & 100.0\% \\ \hline
+Customer 1 & Facility 0 & 20.00 & 28.6\% \\
+           & Facility 1 & 50.00 & 71.4\% \\ \hline
+Customer 2 & Facility 0 & 60.00 & 100.0\% \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Constraint verification}
+\begin{tabular}{lccc}
+\hline
+\textbf{Facility} & \textbf{Total Load} & \textbf{Capacity} & \textbf{Status} \\ \hline
+Facility 0 & 80.00 (20+60) & 100 & \checkmark OK \\
+Facility 1 & 100.00 (50+50) & 100 & \checkmark At limit \\ \hline
+\textbf{Incompatibility} & \multicolumn{2}{l}{Customers 0 and 2 in different facilities} & \checkmark OK \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Detailed breakdown of the variable transport costs}
+\label{tab:transport_breakdown}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Origin} & \textbf{Destination} & \textbf{Quantity ($q$)} & \textbf{Unit Cost ($c$)} & \textbf{Subtotal} \\ \hline
+Facility 1 & Customer 0 & 50.00 & 15.00 & 750.00 \\
+Facility 0 & Customer 1 & 20.00 & 12.00 & 240.00 \\
+Facility 1 & Customer 1 & 50.00 & 8.00  & 400.00 \\
+Facility 0 & Customer 2 & 60.00 & 7.00  & 420.00 \\ \hline
+\multicolumn{4}{l}{\textbf{Total Variable Costs}} & \textbf{1,810.00} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Computation of the total cost of the solution}
+\label{tab:total_cost}
+\begin{tabular}{lr}
+\hline
+\textbf{Concept} & \textbf{Cost} \\ \hline
+Fixed Costs (Opening $f_j$) & 220.00 \\
+Variable Costs (Transport $u_{ij}$) & 1,810.00 \\ \hline
+\textbf{Total Cost (Objective Function)} & \textbf{2,030.00} \\ \hline
+\end{tabular}
+\end{table}
+
+
+
+Two decision problems must be solved simultaneously to minimize the total cost (opening + transport):
+
+\begin{enumerate}
+    \item \textbf{Facility location:} Determine which subset of facilities $J' \subseteq J$ must be opened.
+    \item \textbf{Flow assignment (multi-source):} Determine how much supply each open facility sends to each customer. Unlike other models, a customer can receive products from several facilities at the same time to satisfy its total demand.
+\end{enumerate}
+
+For algorithms students, this problem is of special interest because:
+\begin{itemize}
+    \item The base location problem (CFLP) is \textbf{NP-hard}.
+    \item In the standard variant, once it has been decided which facilities to open, the optimal assignment is an easy (polynomial) transportation problem.
+    \item However, in the \textbf{MS-CFLP-CI}, merely assigning customers to open facilities becomes \textbf{NP-hard} because of the incompatibility constraints, which are essentially equivalent to a constrained graph coloring problem.
+\end{itemize}
+
+
+The \textbf{Multi-Source Capacitated Facility Location Problem with Customer Incompatibilities (MS-CFLP-CI)} is a variant of the classic location problem. In this scenario, we must decide which facilities to open (such as warehouses or waste centers) and how to assign customers to them to satisfy their demand at the lowest possible cost.
+
+This model introduces two key features:
+\begin{enumerate}
+    \item \textbf{Multi-source supply:} Each customer can receive its goods, or deposit its waste, at several open facilities simultaneously to complete its total demand.
+    \item \textbf{Incompatibilities:} There are pairs of customers that, for strategic (market competition) or safety (hazardous or incompatible materials) reasons, \textbf{cannot be served by the same facility}.
+\end{enumerate}
+
+The \textbf{goal} of the MS-CFLP-CI is to minimize the sum of the fixed facility opening costs and the variable transport costs.
+
+
+
+
+
+\section*{Mathematical model}
+
+Let the sets be:
+\begin{itemize}
+    \item $J = \{1, \dots, m\}$ the set of potential facility locations.
+    \item $I = \{1, \dots, n\}$ the set of customers.
+    \item $\mathcal{I}$ the set of incompatible customer pairs $\langle i_1, i_2 \rangle$.
+\end{itemize}
+
+And the parameters:
+\begin{itemize}
+    \item $f_j$: Fixed cost of opening facility $j \in J$.
+    \item $s_j$: Maximum capacity of facility $j \in J$.
+    \item $d_i$: Total demand of customer $i \in I$.
+    \item $c_{ij}$: Unit transport cost from facility $j$ to customer $i$.
+\end{itemize}
+
+\subsection*{Decision variables}
+\begin{itemize}
+    \item $y_j \in \{0, 1\}$: Binary variable equal to 1 if facility $j$ is opened, and 0 otherwise.
+    \item $x_{ij} \in [0,1]$: fraction of the demand of customer $i$ satisfied by facility $j$.
+    \item $w_{ij} \in \{0, 1\}$: binary variable equal to 1 if customer $i$ is served (even partially) by facility $j$, and 0 otherwise.
+\end{itemize}
+
+\subsection*{Formulation}
+
+\begin{equation}
+    \min Z = \sum_{j \in J} f_j y_j + \sum_{i \in I} \sum_{j \in J} (c_{ij} \cdot d_i) x_{ij} \label{eq:obj}
+\end{equation}
+
+Subject to:
+
+\begin{itemize}
+    \item \textbf{Demand satisfaction:} All the demand of every customer must be covered.
+    \begin{equation}
+        \sum_{j \in J} x_{ij} = 1, \quad \forall i \in I \label{eq:demand}
+    \end{equation}
+
+    \item \textbf{Capacity constraint:} The total supply of a facility cannot exceed its capacity, and it can only supply if it is open.
+    \begin{equation}
+        \sum_{i \in I} d_i x_{ij} \le s_j y_j, \quad \forall j \in J \label{eq:capacity}
+    \end{equation}
+
+    \item \textbf{Supply link:} If there is flow towards a customer, the service variable $w_{ij}$ must be 1.
+    \begin{equation}
+        x_{ij} \le w_{ij}, \quad \forall i \in I, j \in J \label{eq:link}
+    \end{equation}
+
+    \item \textbf{Customer incompatibility:} Two incompatible customers cannot share a facility.
+    \begin{equation}
+        w_{i_1j} + w_{i_2j} \le 1, \quad \forall \langle i_1, i_2 \rangle \in \mathcal{I}, \forall j \in J \label{eq:incomp}
+    \end{equation}
+
+    \item \textbf{Domains:}
+    \begin{equation}
+        y_j \in \{0, 1\}, \quad w_{ij} \in \{0, 1\}, \quad 0 \le x_{ij} \le 1
+    \end{equation}
+\end{itemize}

@@ -1,0 +1,133 @@
+%%%%%%%%%%
+The project consists of designing and implementing constructive and local-search-based algorithms to solve a set of MS-CFLP-CI instances, capable of finding high-quality solutions in reasonable computation times. It must be validated that the solutions violate neither the capacities nor the incompatibility constraints.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Instances and implementation}
+The problem instances are provided in a text file with the format shown in the supplied instances.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Best known solutions for instances wlp01 to wlp08}
+
+Table \ref{tab:cplex_gurobi} shows the best known values for instances wlp01 to wlp08. Values in bold indicate that both CPLEX and Gurobi reached the optimal solution.
+
+\begin{table}[h!]
+\centering
+\caption{CPLEX and Gurobi results}
+\label{tab:cplex_gurobi}
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Instance} & \textbf{$m$} & \textbf{$n$} & \textbf{CPLEX} & \textbf{Gurobi} \\
+\hline
+wlp01 & 50  & 115  & \textbf{28716}  & \textbf{28716}  \\
+wlp02 & 100 & 253  & \textbf{52952}  & \textbf{52952}  \\
+wlp03 & 150 & 345  & \textbf{64296}  & \textbf{64296}  \\
+wlp04 & 200 & 479  & 84633  & 84633  \\
+wlp05 & 250 & 601  & 107323 & 103857 \\
+wlp06 & 300 & 705  & 115295 & 111654 \\
+wlp07 & 400 & 1012 & 170100 & 162277 \\
+wlp08 & 500 & 1277 & $-$    & 187938 \\
+\hline
+\end{tabular}
+\end{table}
+
+%%%
+\subsection{Solution representation}
+
+Determine how to represent the solutions efficiently, so that customer reinsertion and exchange moves, as well as facility opening, closing and exchange moves, can be performed on them.
+
+%%%
+
+\section{Greedy algorithm}
+
+This algorithm was proposed in the work of \cite{Ida2025}.
+
+\begin{algorithm}[H]
+\small
+\SetKwInput{Input}{Input}
+\SetKwInput{Output}{Output}
+
+\Input{Set of facilities $F$, set of customers $I$, demands $d_i$, capacities $s_j$, opening costs $f_j$, assignment costs $c_{ij}$, slack parameter $k=5$}
+\Output{Set of open facilities $F_{open}$, assignment plan $x_{ij}$}
+
+\tcp{Phase 1: Facility selection}
+Sort $F$ in ascending order of $f_j$\;
+$D_{total} \leftarrow \sum_{i \in I} d_i$\;
+$AccumulatedCapacity \leftarrow 0$\;
+$F_{open} \leftarrow \emptyset$\;
+
+\ForEach{facility $j \in F$}{
+    \If{$AccumulatedCapacity < D_{total}$}{
+        $F_{open} \leftarrow F_{open} \cup \{j\}$\;
+        $AccumulatedCapacity \leftarrow AccumulatedCapacity + s_j$\;
+    }
+}
+
+\tcp{Add slack for incompatibilities}
+$F_{extra} \leftarrow$ select the next $k$ facilities of the sorted list that are not in $F_{open}$\;
+$F_{open} \leftarrow F_{open} \cup F_{extra}$\;
+
+\tcp{Phase 2: Customer assignment}
+Initialize residual capacities $r_j = s_j$ for every $j \in F_{open}$\;
+
+Initialize $customersIn_j = \emptyset$ for every $j \in F_{open}$\;
+
+Initialize $x_{ij} = 0$ for every $i \in I$, $j \in F_{open}$\;
+
+\ForEach{customer $i \in I$}{
+    $L_i \leftarrow$ sort $F_{open}$ in ascending order of $c_{ij}$\;
+
+    \While{$d_i > 0$}{
+        $j \leftarrow$ next facility in $L_i$\;
+
+        \tcp{Check compatibility: no customer incompatible with $i$ is in $j$}
+        \If{$\nexists\, \langle i, i' \rangle \in \mathcal{I}$ such that $i' \in customersIn_j$}{
+            $q \leftarrow \min(d_i, r_j)$\;
+            $x_{ij} \leftarrow x_{ij} + \dfrac{q}{d_i}$ (Assign $q$ units of customer $i$ to facility $j$)\;
+            $d_i \leftarrow d_i - q$\;
+            $r_j \leftarrow r_j - q$\;
+            $customersIn_j \leftarrow customersIn_j \cup \{i\}$\;
+        }
+    }
+}
+
+\tcp{Compute the cost of the constructed solution, $S$}
+$fixedCost \leftarrow \sum_{j \in F_{open}} f_j$\;
+
+$transportCost \leftarrow \sum_{i \in I}\sum_{j \in F_{open}} c_{ij} \cdot d_i \cdot x_{ij}$\;
+
+$totalCost \leftarrow fixedCost + transportCost$\;
+
+Return the solution $S$ and its objective function value, $f(S)$
+
+\caption{Greedy algorithm for the MS-CFLP-CI}
+\label{Alg:greedy}
+\end{algorithm}
+
+%%%
+\section{GRASP algorithm: constructive phase}
+
+Design and implement the constructive phase of GRASP, introducing the randomization and adaptivity components of this algorithm. The design is free, and the degree of adaptation to the particularities of the problem will be assessed.
+
+Students who have difficulties defining a new constructive algorithm adapted to the MS-CFLP-CI may choose to add some randomization component to the greedy Algorithm \ref{Alg:greedy}.
+
+%%%
+\section{Local searches}
+
+The greedy local searches derived from the following moves must be implemented:
+
+\subsection*{Neighborhood operators for the MS-CFLP-CI}
+
+To improve the solution of the constructive phase, the following moves are defined:
+
+\begin{itemize}
+    \item \textbf{Shift($i, j_1, j_2$):} (\textbf{Reinsertion}) Reassigns an amount of the demand of customer $i$ from facility $j_1$ to facility $j_2$. It requires checking that $r_{j_2} \geq d_i$ and that $i$ is compatible with the customers in $j_2$. The amount to reassign can be a fraction or the total.
+    \item \textbf{Client-Swap($i_1, i_2$):} Exchanges the assignments of two customers between their respective facilities. Feasibility must be checked (available capacity and incompatibility with other customers). It is useful to free capacity without changing the total demand served by each facility.
+    \item \textbf{Facility-Swap($j_{open}, j_{closed}$):} Closes an active facility and opens an inactive one, reassigning all the customers of the former to the latter (or to other open facilities).
+    \item \textbf{Incompatibility Elimination:} Identifies a facility with a high transport cost and moves the customer that causes the most incompatibility blocks to another facility, allowing a more efficient massive reassignment.
+\end{itemize}
+
+
+%%%
+\subsection*{GVNS-RL algorithm}
+
+Implement a GVNS algorithm in which the perturbation is performed by reinserting a customer from one facility into another, and the improvement phase is performed by a VND with Reinforcement Learning.

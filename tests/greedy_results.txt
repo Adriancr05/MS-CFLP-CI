@@ -1,0 +1,160 @@
+wlp01.dzn
+Open facilities   : 34
+Fixed Cost        : 16980
+Transport Cost    : 19887
+Total Cost        : 36867
+Incompatibilities : 0 violated
+Time (s)          : 0.000531
+
+wlp02.dzn
+Open facilities   : 66
+Fixed Cost        : 34590
+Transport Cost    : 36037
+Total Cost        : 70627
+Incompatibilities : 0 violated
+Time (s)          : 0.002051
+
+wlp03.dzn
+Open facilities   : 92
+Fixed Cost        : 45640
+Transport Cost    : 41505
+Total Cost        : 87145
+Incompatibilities : 0 violated
+Time (s)          : 0.00381
+
+wlp04.dzn
+Open facilities   : 123
+Fixed Cost        : 60610
+Transport Cost    : 43869
+Total Cost        : 104479
+Incompatibilities : 0 violated
+Time (s)          : 0.006953
+
+wlp05.dzn
+Open facilities   : 154
+Fixed Cost        : 74850
+Transport Cost    : 54762
+Total Cost        : 129612
+Incompatibilities : 0 violated
+Time (s)          : 0.011772
+
+wlp06.dzn
+Open facilities   : 181
+Fixed Cost        : 84560
+Transport Cost    : 62040
+Total Cost        : 146600
+Incompatibilities : 0 violated
+Time (s)          : 0.015314
+
+wlp07.dzn
+Open facilities   : 255
+Fixed Cost        : 124740
+Transport Cost    : 89005
+Total Cost        : 213745
+Incompatibilities : 0 violated
+Time (s)          : 0.032089
+
+wlp08.dzn
+Open facilities   : 311
+Fixed Cost        : 145550
+Transport Cost    : 100812
+Total Cost        : 246362
+Incompatibilities : 0 violated
+Time (s)          : 0.05016
+
+wlp09.dzn
+Open facilities   : 372
+Fixed Cost        : 177840
+Transport Cost    : 112889
+Total Cost        : 290729
+Incompatibilities : 0 violated
+Time (s)          : 0.072829
+
+wlp10.dzn
+Open facilities   : 428
+Fixed Cost        : 203750
+Transport Cost    : 169823
+Total Cost        : 373573
+Incompatibilities : 0 violated
+Time (s)          : 0.098557
+
+wlp11.dzn
+Open facilities   : 501
+Fixed Cost        : 239020
+Transport Cost    : 130851
+Total Cost        : 369871
+Incompatibilities : 0 violated
+Time (s)          : 0.132264
+
+wlp12.dzn
+Open facilities   : 529
+Fixed Cost        : 249790
+Transport Cost    : 143047
+Total Cost        : 392837
+Incompatibilities : 0 violated
+Time (s)          : 0.151751
+
+wlp13.dzn
+Open facilities   : 590
+Fixed Cost        : 273070
+Transport Cost    : 171244
+Total Cost        : 444314
+Incompatibilities : 0 violated
+Time (s)          : 0.176778
+
+wlp14.dzn
+Open facilities   : 726
+Fixed Cost        : 343810
+Transport Cost    : 164774
+Total Cost        : 508584
+Incompatibilities : 0 violated
+Time (s)          : 0.295035
+
+wlp15.dzn
+Open facilities   : 853
+Fixed Cost        : 403250
+Transport Cost    : 213741
+Total Cost        : 616991
+Incompatibilities : 0 violated
+Time (s)          : 0.38448
+
+wlp16.dzn
+Open facilities   : 995
+Fixed Cost        : 472500
+Transport Cost    : 210957
+Total Cost        : 683457
+Incompatibilities : 0 violated
+Time (s)          : 0.52411
+
+wlp17.dzn
+Open facilities   : 1073
+Fixed Cost        : 508950
+Transport Cost    : 205641
+Total Cost        : 714591
+Incompatibilities : 0 violated
+Time (s)          : 0.611923
+
+wlp18.dzn
+Open facilities   : 1203
+Fixed Cost        : 571810
+Transport Cost    : 233986
+Total Cost        : 805796
+Incompatibilities : 0 violated
+Time (s)          : 0.81267
+
+wlp19.dzn
+Open facilities   : 1467
+Fixed Cost        : 684650
+Transport Cost    : 293947
+Total Cost        : 978597
+Incompatibilities : 0 violated
+Time (s)          : 1.11918
+
+wlp20.dzn
+Open facilities   : 1858
+Fixed Cost        : 900710
+Transport Cost    : 343743
+Total Cost        : 1244453
+Incompatibilities : 0 violated
+Time (s)          : 1.8485
+

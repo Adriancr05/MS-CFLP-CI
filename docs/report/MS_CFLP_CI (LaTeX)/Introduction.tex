@@ -1,0 +1,19 @@
+\section{Context}
+
+The Capacitated Facility Location Problem (CFLP) is a classic combinatorial optimization problem with applications in logistics, distribution networks and supply chain management. This project addresses a more complex variant: the Multi-Source Capacitated Facility Location Problem with Customer Incompatibilities (MS-CFLP-CI). This variant introduces two additional challenges: (1) customers can be supplied from several facilities (multi-source), and (2) there are pairs of incompatible customers that cannot share the same facility for safety or commercial competition reasons. These features increase the difficulty of the problem, turning even the assignment phase into an NP-hard problem.
+The main goal is to minimize the sum of the fixed facility opening costs and the variable transport costs, while guaranteeing that all the demand is satisfied, the capacities are respected and no incompatibility constraint is violated.
+
+\subsection{Objectives}
+
+During the development of this assignment, the following objectives have been achieved:
+\begin{itemize}
+   \item Objective 1: Design and implement a greedy constructive algorithm for the MS-CFLP-CI, following the strategy described in the work of Gjergji et al. (2025).
+   \item Objective 2: Develop a complete GRASP algorithm, including a randomized constructive phase (with an RCL) and an improvement phase based on local search with the shift, client swap, facility swap and incompatibility elimination operators.
+   \item Objective 3: Implement a GVNS algorithm with Reinforcement Learning (GVNS-RL), which combines a shaking phase based on random shift moves with a VND that uses reinforcement learning to dynamically select the most effective neighborhood operators.
+   \item Objective 4: Make every parameter of the algorithms configurable from the command line, so that they can be tuned without recompiling.
+   \item Objective 5: Write the complete solution of every execution (open facilities and the assignment of every customer's demand) to an output file.
+\end{itemize}
+
+\section{Motivation}
+
+The main motivation of this work lies in the practical relevance of the MS-CFLP-CI in real-world settings, such as urban waste management or distribution logistics with commercial restrictions. Moreover, from an algorithmic point of view, the problem presents an interesting balance between exploration and exploitation, which makes it an excellent test bed for advanced metaheuristics such as GRASP and GVNS. The addition of Reinforcement Learning to the VND aims to improve the adaptability of the algorithm by learning which neighborhood operators are the most promising during the execution, which may translate into higher-quality solutions in less time.
