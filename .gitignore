@@ -46,8 +46,7 @@ cmake-build-*/
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
-cmake_install.cmake
-Makefile
+cmake_install.cmak
 install_manifest.txt
 compile_commands.json
 
